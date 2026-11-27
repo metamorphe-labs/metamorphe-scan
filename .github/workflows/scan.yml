@@ -1,0 +1,79 @@
+# Scan automatique des sources MetaMorphe, toutes les 30 minutes.
+#
+# Ce depot est PUBLIC : les minutes GitHub Actions y sont gratuites et illimitees
+# (runners standard). Le code du site reste dans le depot PRIVE SatanMerde/metamorphe :
+# on le recupere, on lance le scan, on y pousse les donnees, et Vercel redeploie.
+#
+# Secrets (Settings > Secrets and variables > Actions) :
+# - DEPLOY_KEY : cle de deploiement SSH (ed25519) autorisee en ecriture sur le SEUL
+#   depot SatanMerde/metamorphe. Aucun jeton personnel (PAT) n'est necessaire :
+#   rien n'expire, et la cle ne peut rien faire ailleurs.
+# - GIT_EMAIL : e-mail de commit reconnu par Vercel (celui du compte GitHub),
+#   en secret pour ne pas l'afficher dans ce depot public.
+#
+# Aucun declencheur pull_request : un fork ne peut jamais lire les secrets.
+
+name: scan
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Scan complet (logos inclus)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SITE_REPO: SatanMerde/metamorphe
+      SITE_BRANCH: main
+    steps:
+      - name: Ce depot (scripts + keepalive)
+        uses: actions/checkout@v4
+        with:
+          path: self
+
+      - name: Keepalive (regle des 60 jours)
+        working-directory: self
+        run: bash ci/keepalive.sh
+
+      - name: Code du site (depot prive, cle de deploiement)
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone -q --depth 1 "git@github.com:${SITE_REPO}.git" site
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Scan des sources
+        working-directory: site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FULL: ${{ inputs.full }}
+        run: bash ../self/ci/scan.sh
+
+      - name: Publication sur le depot du site
+        working-directory: site
+        env:
+          GIT_EMAIL: ${{ secrets.GIT_EMAIL }}
+        run: bash ../self/ci/publish.sh
