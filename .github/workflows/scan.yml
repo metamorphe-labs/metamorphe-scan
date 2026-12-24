@@ -1,12 +1,12 @@
 # Scan automatique des sources MetaMorphe, toutes les 30 minutes.
 #
 # Ce depot est PUBLIC : les minutes GitHub Actions y sont gratuites et illimitees
-# (runners standard). Le code du site reste dans le depot PRIVE SatanMerde/metamorphe :
+# (runners standard). Le code du site reste dans le depot PRIVE metamorphe-labs/metamorphe :
 # on le recupere, on lance le scan, on y pousse les donnees, et Vercel redeploie.
 #
 # Secrets (Settings > Secrets and variables > Actions) :
 # - DEPLOY_KEY : cle de deploiement SSH (ed25519) autorisee en ecriture sur le SEUL
-#   depot SatanMerde/metamorphe. Aucun jeton personnel (PAT) n'est necessaire :
+#   depot metamorphe-labs/metamorphe. Aucun jeton personnel (PAT) n'est necessaire :
 #   rien n'expire, et la cle ne peut rien faire ailleurs.
 # - GIT_EMAIL : e-mail de commit reconnu par Vercel (celui du compte GitHub),
 #   en secret pour ne pas l'afficher dans ce depot public.
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      SITE_REPO: SatanMerde/metamorphe
+      SITE_REPO: metamorphe-labs/metamorphe
       SITE_BRANCH: main
     steps:
       - name: Ce depot (scripts + keepalive)
