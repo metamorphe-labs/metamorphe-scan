@@ -8,7 +8,7 @@ BRANCH="${SITE_BRANCH:-main}"
 FILES="data.js icons.js news.js maj.js scripts/morphe-raw"
 
 git config user.name 'SatanMerde'
-git config user.email "${GIT_EMAIL:-216173197+SatanMerde@users.noreply.github.com}"
+git config user.email "216173197+SatanMerde@users.noreply.github.com"
 git config core.autocrlf false
 
 git add -A -- $FILES
