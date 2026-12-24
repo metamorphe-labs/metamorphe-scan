@@ -8,8 +8,6 @@
 # - DEPLOY_KEY : cle de deploiement SSH (ed25519) autorisee en ecriture sur le SEUL
 #   depot metamorphe-labs/metamorphe. Aucun jeton personnel (PAT) n'est necessaire :
 #   rien n'expire, et la cle ne peut rien faire ailleurs.
-# - GIT_EMAIL : e-mail de commit reconnu par Vercel (celui du compte GitHub),
-#   en secret pour ne pas l'afficher dans ce depot public.
 #
 # Aucun declencheur pull_request : un fork ne peut jamais lire les secrets.
 
@@ -74,6 +72,4 @@ jobs:
 
       - name: Publication sur le depot du site
         working-directory: site
-        env:
-          GIT_EMAIL: ${{ secrets.GIT_EMAIL }}
         run: bash ../self/ci/publish.sh
